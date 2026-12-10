@@ -1,9 +1,15 @@
 import type { ComponentType } from 'react'
 import { useStore, type Tab } from '../state/store'
+import { AboutTab } from './tabs/AboutTab'
+import { ConnectionsTab } from './tabs/ConnectionsTab'
+import { PartsTab } from './tabs/PartsTab'
 import { StepTab } from './tabs/StepTab'
 
 const TABS: { id: Tab; label: string; Content: ComponentType }[] = [
   { id: 'step', label: 'Step', Content: StepTab },
+  { id: 'parts', label: 'Parts', Content: PartsTab },
+  { id: 'connections', label: 'Connections', Content: ConnectionsTab },
+  { id: 'about', label: 'About', Content: AboutTab },
 ]
 
 export function SidePanel() {

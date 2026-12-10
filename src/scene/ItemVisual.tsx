@@ -69,7 +69,9 @@ export function ItemVisual({
   // A pending item only shows as a ghost, or when something asks to see it.
   if (state === 'pending' && !showGhosts && !selected && !inNet) return null
 
-  let look: Look = state === 'pending' ? 'ghost' : state === 'current' ? 'current' : 'normal'
+  // a pending item that was picked from a list is drawn solid so it can be seen
+  let look: Look =
+    state === 'current' ? 'current' : state === 'pending' && !selected ? 'ghost' : 'normal'
   if (inNet) look = `tint:${netColor(highlightedNet)}`
   const outline = selected ? SELECT : state === 'current' ? ACCENT : null
 

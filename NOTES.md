@@ -26,3 +26,10 @@ Choices made where SPEC.md was silent, ambiguous, or could not be followed liter
 - A preset button (Top / Iso / Front) switches the camera to free mode, so the next step does not immediately override the chosen view. "Auto" returns to following.
 - Camera moves use `damp3` (smoothTime 0.35) as specified, blended into the target over the last 300 ms so they finish within 600 ms.
 - Extra UI files beyond SPEC §3: `badges.tsx`, `phases.ts`, `CameraButtons.tsx`, `Tooltip.tsx`, `SelectionCard.tsx`, `circuit/stepState.ts`, `circuit/describe.ts`.
+
+## Milestone 4: Parts, Connections, About
+
+- Picking a part in the Parts tab draws it solid even if its install step has not come yet, so it can be seen.
+- Net cards highlight on hover and keyboard focus; clicking the title keeps the highlight on (needed on touch screens).
+- The About tab's numbers table and prose are written from SPEC §1; everything about parts, pins and deviations is read from the data.
+- Tinkercad screenshots are bundled by Vite straight from `docs/tinkercad/` (no copies in the repo).
