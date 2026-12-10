@@ -319,7 +319,7 @@
     { "id": "S31", "kind": "part", "phase": "output", "target": "R3", "title": "Insert the 220 Ohm resistor",
       "instruction": "220 Ohm resistor (red-red-brown) from hole h11 to hole h6, lying flat.",
       "detail": "h11 joins 74HC32 pin 3 (output). Do NOT use column 7, which is GND." },
-    { "id": "S32", "kind": "part", "phase": "output", "target": "D1", "title": "Insert the LED",
+    { "id": "S32", "kind": "part", "phase": "output", "camera": "front", "target": "D1", "title": "Insert the LED",
       "instruction": "LED LONG leg (anode) into f6, short leg (cathode, flat side) into f5.",
       "detail": "Backwards, the LED simply stays dark. Nothing is damaged." },
     { "id": "S33", "kind": "wire", "phase": "output", "target": "W24", "title": "Ground the LED",

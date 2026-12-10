@@ -49,3 +49,20 @@ Choices made where SPEC.md was silent, ambiguous, or could not be followed liter
 - The hash is updated with `replaceState`, so stepping through 40 steps does not fill the browser history. A deep link overrides the saved step.
 - The exploded view uses a lower camera angle so the layers are visibly separated. The supply board stays put.
 - Measured on the dev machine (Intel UHD, 1440×900, headless Chromium with GPU): 60 fps; 143 draw calls per frame at most, shadow pass included.
+
+## Milestone 7: E2E, visual review, README
+
+The e2e run also checks that no request leaves the app's own server.
+
+### Manual visual review (SPEC §12.3)
+
+Reviewed the screenshots of S04, S05, S21, S22, S26, S32 and S39 against `docs/tinkercad/` and the data.
+
+| Step | Checked | Result |
+|---|---|---|
+| S04, S05 | Chip orientation: notch left, pin-1 dot bottom-left, pin-to-hole labels | Matches. The notch was almost invisible, so it is now grey, and the notch and dot no longer pulse with the highlight. |
+| S21 | Yellow jumper i24 to i13 | Matches the data and Tinkercad. |
+| S22 | LDR in g25 and g27, g26 empty | Matches. |
+| S26 | Switch in c14-c16, slider toward column 16 (automatic) | Matches. Labels covered the switch body, so they are now higher. |
+| S32 | LED long leg (anode) in f6, cathode in f5 | Matches. The default angle hid the legs, so this step now uses the front camera (`"camera": "front"` added to the step). |
+| S39 | Finished model: 8 parts, 26 wires | Matches. |

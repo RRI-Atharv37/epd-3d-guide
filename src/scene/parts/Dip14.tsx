@@ -6,6 +6,7 @@ import { colX, DIP, dipCenterX, holePos, TOP_Y } from '../../circuit/geometry'
 import type { Part } from '../../data/schema'
 import { FONT_URL } from '../font'
 import { ItemOutline, useLook } from '../ItemVisual'
+import { getMaterial } from '../materials'
 
 const LEG_Y = TOP_Y + DIP.standoff + 1.4
 const LEG_BOTTOM = TOP_Y - 3.5
@@ -52,18 +53,16 @@ export function Dip14({ part }: { part: Part }) {
         <boxGeometry args={[DIP.length, DIP.height, DIP.width]} />
         <ItemOutline />
       </mesh>
-      {/* half-moon notch at the pin-1 end */}
+      {/* half-moon notch at the pin-1 end; the markings never pulse, so they stay readable */}
       <mesh
-        {...mesh('chipNotch')}
-        castShadow={false}
+        material={getMaterial('chipNotch', ghost ? 'ghost' : 'normal')}
         position={[x + (notchSide * DIP.length) / 2, top + 0.02, 0]}
         rotation={[-Math.PI / 2, 0, 0]}
       >
         <circleGeometry args={[1, 24, notchSide < 0 ? -Math.PI / 2 : Math.PI / 2, Math.PI]} />
       </mesh>
       <mesh
-        {...mesh('chipDot')}
-        castShadow={false}
+        material={getMaterial('chipDot', ghost ? 'ghost' : 'normal')}
         position={[pin1.x, top + 0.02, Math.sign(pin1.z) * 1.9]}
         rotation={[-Math.PI / 2, 0, 0]}
       >

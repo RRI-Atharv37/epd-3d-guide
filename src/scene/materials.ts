@@ -42,7 +42,7 @@ export const netColor = (netId: string | null | undefined) => (netId && NET_HEX[
 const SPECS = {
   board: { color: '#ECECEC', roughness: 0.85 },
   chip: { color: '#1E1E1E', roughness: 0.55 },
-  chipNotch: { color: '#050505', roughness: 0.9 },
+  chipNotch: { color: '#8C8C8C', roughness: 0.9 },
   chipDot: { color: '#D4D4D4', roughness: 0.6 },
   metal: { color: '#B0B0B0', metalness: 0.45, roughness: 0.35 },
   gold: { color: '#D4AF37', metalness: 0.45, roughness: 0.35 },

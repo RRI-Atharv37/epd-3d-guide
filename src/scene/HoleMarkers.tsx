@@ -1,7 +1,7 @@
 /** Rings and labels on the holes the current step uses. */
 import { Html } from '@react-three/drei'
 import { useThree } from '@react-three/fiber'
-import { holeLabel } from '../circuit/describe'
+import { findPart, holeLabel } from '../circuit/describe'
 import { holePos } from '../circuit/geometry'
 import { targetEndpoints } from '../circuit/stepState'
 import { circuit } from '../data/circuit'
@@ -11,14 +11,15 @@ import { ACCENT } from './materials'
 /** Gap between a hole and its first label, and between stacked labels (screen px). */
 const FIRST = 30
 /** Parts stand above their holes, so labels above them are lifted clear. */
-const FIRST_ABOVE_PART = 66
+const FIRST_ABOVE_CHIP = 66
+const FIRST_ABOVE_PART = 122
 const STACK = 23
 
 /**
  * Where each label sits relative to its hole (px, negative is up), so neighbours do
  * not overlap: labels on the same side are stacked at different heights.
  */
-function labelOffsets(endpoints: string[], isPart: boolean): Map<string, number> {
+function labelOffsets(endpoints: string[], above: number): Map<string, number> {
   const holes = endpoints.map((e) => ({ e, p: holePos(e) }))
   const zs = holes.map((h) => h.p.z)
   const spread = Math.max(...zs) - Math.min(...zs)
@@ -29,7 +30,6 @@ function labelOffsets(endpoints: string[], isPart: boolean): Map<string, number>
   const byX = holes.sort((a, b) => a.p.x - b.p.x)
   const farApart = holes.length === 2 && Math.abs(holes[0]!.p.x - holes[1]!.p.x) > 15
   const offsets = new Map<string, number>()
-  const above = isPart ? FIRST_ABOVE_PART : FIRST
   // Above the board the stack climbs left to right; below it, right to left. In the
   // angled view rows rise to the right, so this keeps both stacks spread out.
   byX
@@ -49,7 +49,9 @@ export function HoleMarkers() {
   const ready = useThree((s) => !!s.events.connected)
   const endpoints = targetEndpoints(circuit, step)
   if (!ready || endpoints.length === 0) return null
-  const offsets = labelOffsets(endpoints, step.kind === 'part')
+  const chip = findPart(step.target ?? '')?.kind === 'dip14'
+  const above = step.kind !== 'part' ? FIRST : chip ? FIRST_ABOVE_CHIP : FIRST_ABOVE_PART
+  const offsets = labelOffsets(endpoints, above)
 
   return (
     <group>
