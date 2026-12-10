@@ -10,3 +10,10 @@ Choices made where SPEC.md was silent, ambiguous, or could not be followed liter
 - `npm install` had no peer conflicts.
 - Added only the fields SPEC §4.2 allows to `data/circuit.json`: `steps[].phase` on all 40 steps. `steps[].camera` is left out everywhere, so every step uses the `auto` default.
 - The TypeScript validator derives the "supply leads last, ground first" rule from the data (wires touching the `power-5v` part; the ground one is on net `GND`) instead of hard-coding `W26`, `W25` as the Python script does.
+
+## Milestone 2: static 3D scene
+
+- **Spec correction, chip position.** SPEC §5.2 centres a DIP on "the midpoint of pin 1 and pin 14 (x)", but those pins share a column (f25 / e25), which would put the body three columns off its holes. The chip is centred between pin 1 and pin 8 (diagonally opposite corners) instead; `tests/geometry.test.ts` checks it sits over its own pins.
+- Wire insulation stops about 1 mm above each hole so the 4 mm metal end pin (Ø 0.6, thinner than the Ø 0.7 tube) is actually visible. The underlying curve is exactly as specified.
+- Holes are drawn as dark insets on the surface (the board mesh is not cut). Column numbers, row letters, rail stripes and +/- signs are one canvas texture (one draw call, system font).
+- With the specified sizes the LED rim (in f6/f5) overlaps the end of the 74HC32 body by under 1 mm. A real build needs the LED nudged slightly to the right; the holes are as in the data.
