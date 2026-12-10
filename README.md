@@ -50,5 +50,19 @@ It must print `OK: built circuit matches the Tinkercad netlist exactly.`
 
 `nets` and `noConnect` in the file are the reference taken from the approved Tinkercad schematic. If a check fails, fix the holes; do not change the reference to match. The app itself shows an error screen instead of a model when the data does not match.
 
-## Parts to buy
-74HC04, 74HC32 (both **74HC**, not 74LS), 5 mm LDR (GL5528), 10 kΩ and 220 Ω resistors (1/4 W), 5 mm red LED, mini SPDT slide switch (2.54 mm pin pitch), 400-point half-size breadboard, jumper wires (22 AWG solid), USB-C breakout with VBUS/GND pins + USB charger, multimeter.
+## Materials list
+| Qty | Item | Notes |
+|---|---|---|
+| 1 | 400-point half-size breadboard | |
+| 1 | 74HC04 hex inverter (DIP-14) | Must be **74HC**, not 74LS |
+| 1 | 74HC32 quad 2-input OR (DIP-14) | Must be **74HC**, not 74LS |
+| 1 | Photoresistor (LDR), 5 mm | GL5528 |
+| 1 | 10 kΩ resistor, 1/4 W | brown-black-orange-gold |
+| 1 | 220 Ω resistor, 1/4 W | red-red-brown-gold |
+| 1 | Mini SPDT slide switch | 3 pins, 2.54 mm pitch |
+| 1 | Red LED, 5 mm | Diffused |
+| 1 | USB breakout board (USB-C or micro-USB) | With VBUS and GND pins |
+| 1 | USB charger or laptop port, with a matching cable | |
+| 24 | Jumper wires, 22 AWG solid core | 17 black, 4 red, 1 yellow, 2 purple |
+| 2 | Supply leads, female-to-male | 1 red, 1 black |
+| 1 | Multimeter with continuity beep | For the checks |

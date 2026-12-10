@@ -1,5 +1,5 @@
 import { circuit } from '../../data/circuit'
-import type { PartKind } from '../../data/schema'
+import { WIRE_COLORS, type PartKind } from '../../data/schema'
 import { BAND_HEX } from '../../scene/materials'
 import { useStore } from '../../state/store'
 
@@ -12,6 +12,24 @@ const KIND_DOT: Record<PartKind, string> = {
   'led-5mm': '#D32F2F',
 }
 
+// Wire counts come from the data; the supply leads are the two that end on an off-board part.
+const offBoard = circuit.parts.filter((p) => p.offBoard).map((p) => `${p.id}.`)
+const isSupplyLead = (end: string) => offBoard.some((prefix) => end.startsWith(prefix))
+const jumpers = circuit.wires.filter((w) => !isSupplyLead(w.from) && !isSupplyLead(w.to))
+const jumperColours = WIRE_COLORS.map(
+  (colour) => `${jumpers.filter((w) => w.color === colour).length} ${colour}`,
+).join(', ')
+
+const MATERIALS: [number, string][] = [
+  [1, '400-point half-size breadboard'],
+  ...circuit.parts.filter((p) => !p.offBoard).map((p): [number, string] => [1, p.label]),
+  [1, 'USB breakout board (USB-C or micro-USB) with VBUS and GND pins'],
+  [1, 'USB charger or laptop port, with a matching cable'],
+  [jumpers.length, `Jumper wires, 22 AWG solid core (${jumperColours})`],
+  [circuit.wires.length - jumpers.length, 'Supply leads, 1 red and 1 black (female-to-male)'],
+  [1, 'Multimeter with continuity beep'],
+]
+
 export function PartsTab() {
   const have = useStore((s) => s.have)
   const selected = useStore((s) => (s.selection?.type === 'part' ? s.selection.id : null))
@@ -20,6 +38,25 @@ export function PartsTab() {
 
   return (
     <div>
+      <h2 className="text-xl font-bold">Materials list</h2>
+      <p className="mb-2 text-sm text-slate-600">Everything you need for the build.</p>
+      <table className="mb-6 w-full text-sm">
+        <thead>
+          <tr className="border-b border-slate-300 text-left">
+            <th className="w-12 py-1 pr-2">Qty</th>
+            <th className="py-1">Item</th>
+          </tr>
+        </thead>
+        <tbody>
+          {MATERIALS.map(([qty, item]) => (
+            <tr key={item} className="border-b border-slate-200 align-top">
+              <td className="py-1 pr-2 tabular-nums">{qty}</td>
+              <td className="py-1">{item}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+
       <h2 className="text-xl font-bold">Parts</h2>
       <p className="mb-3 text-sm text-slate-600">
         {count} of {circuit.parts.length} ready. Tap a name to find it on the board.
@@ -74,10 +111,6 @@ export function PartsTab() {
           </li>
         ))}
       </ul>
-      <p className="mt-4 rounded-lg bg-slate-100 p-3 text-sm">
-        <strong>Also needed:</strong> jumper wire kit (22 AWG solid core or pre-cut), multimeter with
-        continuity beep, USB charger or port.
-      </p>
     </div>
   )
 }
