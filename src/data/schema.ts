@@ -100,6 +100,15 @@ export const CircuitSchema = z.strictObject({
   ),
   steps: z.array(StepSchema).min(1),
   functionTests: z.array(FunctionTestSchema),
+  troubleshooting: z
+    .array(
+      z.strictObject({
+        symptom: z.string().min(1),
+        likelyCauses: z.array(z.string()).min(1),
+        steps: z.array(z.string().regex(/^S\d{2}$/)).min(1),
+      }),
+    )
+    .min(6),
 })
 
 export type Circuit = z.infer<typeof CircuitSchema>

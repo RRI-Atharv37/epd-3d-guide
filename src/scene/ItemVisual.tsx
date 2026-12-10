@@ -5,7 +5,8 @@
 import { Outlines } from '@react-three/drei'
 import { useFrame, type ThreeEvent } from '@react-three/fiber'
 import { createContext, Suspense, useContext, useMemo, type ReactNode } from 'react'
-import { netIdOfEndpoint, findWire } from '../circuit/describe'
+import { findPart, findWire, netIdOfEndpoint } from '../circuit/describe'
+import { simulate } from '../circuit/simulate'
 import { itemStates } from '../circuit/stepState'
 import { circuit } from '../data/circuit'
 import { useStore } from '../state/store'
@@ -54,7 +55,18 @@ export function ItemVisual({
   children: ReactNode
 }) {
   const stepIndex = useStore((s) => s.stepIndex)
-  const state = useMemo(() => itemStates(circuit, stepIndex)[id]!, [stepIndex, id])
+  const simulating = useStore((s) => s.simActive)
+  // the simulation shows the finished build, whatever step you are on
+  const state = useMemo(
+    () => (simulating ? 'done' : itemStates(circuit, stepIndex)[id]!),
+    [simulating, stepIndex, id],
+  )
+  const lit = useStore(
+    (s) =>
+      s.simActive &&
+      findPart(id)?.kind === 'led-5mm' &&
+      simulate(circuit, s.lightLevel, s.switchPos).led,
+  )
   const showGhosts = useStore((s) => s.showGhosts)
   const selected = useStore((s) => s.selection?.type === type && s.selection.id === id)
   const highlightedNet = useStore(
@@ -73,6 +85,7 @@ export function ItemVisual({
   let look: Look =
     state === 'current' ? 'current' : state === 'pending' && !selected ? 'ghost' : 'normal'
   if (inNet) look = `tint:${netColor(highlightedNet)}`
+  if (lit) look = 'lit'
   const outline = selected ? SELECT : state === 'current' ? ACCENT : null
 
   const hover = (e: ThreeEvent<PointerEvent>) => {

@@ -8,6 +8,7 @@ import { SelectionCard } from '../ui/SelectionCard'
 import { Tooltip } from '../ui/Tooltip'
 import { Breadboard } from './Breadboard'
 import { CameraRig } from './CameraRig'
+import { CheckMarkers } from './CheckMarkers'
 import { HoleMarkers } from './HoleMarkers'
 import { Items } from './Items'
 import { Pulse } from './ItemVisual'
@@ -39,6 +40,7 @@ function Lights() {
 
 export function Viewport() {
   const select = useStore((s) => s.select)
+  const simulating = useStore((s) => s.simActive)
 
   return (
     <div className="relative h-full w-full overflow-hidden">
@@ -59,8 +61,13 @@ export function Viewport() {
         <Suspense fallback={null}>
           <Breadboard />
           <Items />
-          <StripHighlight />
-          <HoleMarkers />
+          {!simulating && (
+            <>
+              <StripHighlight />
+              <HoleMarkers />
+            </>
+          )}
+          <CheckMarkers />
         </Suspense>
         <Pulse />
         <OrbitControls

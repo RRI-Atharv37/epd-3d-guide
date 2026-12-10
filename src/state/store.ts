@@ -33,6 +33,12 @@ interface Session {
   focus: { id: string; n: number } | null
   /** Section of the Check tab to scroll to. */
   checkSection: 'continuity' | 'function' | null
+  /** Continuity test whose probes are shown in 3D. */
+  probe: string | null
+  /** Chip pin pointed out from the function-test table, e.g. "U1.1". */
+  highlightPin: string | null
+  /** True while the simulation is driving the model. */
+  simActive: boolean
 }
 
 interface Actions {
@@ -52,6 +58,11 @@ interface Actions {
   toggleGhosts(): void
   toggleExplode(): void
   toggleHave(partId: string): void
+  setCheck(testId: string, result: 'pass' | 'fail'): void
+  showProbe(testId: string | null): void
+  showPin(ref: string | null): void
+  simulateWith(inputs: { switchPos?: 'A' | 'B'; lightLevel?: 'bright' | 'dark' }): void
+  stopSimulation(): void
 }
 
 export type Store = Saved & Session & Actions
@@ -76,7 +87,13 @@ const initialSession: Session = {
   preset: null,
   focus: null,
   checkSection: null,
+  probe: null,
+  highlightPin: null,
+  simActive: false,
 }
+
+/** 3D extras that belong to the Check tab and vanish when you leave it. */
+const noCheckMarkers = { probe: null, highlightPin: null, simActive: false }
 
 const lastStep = circuit.steps.length - 1
 const clampStep = (i: number) => (Number.isInteger(i) ? Math.min(lastStep, Math.max(0, i)) : 0)
@@ -88,6 +105,7 @@ const moveTo = (index: number) => ({
   hover: null,
   focus: null,
   explode: false,
+  ...noCheckMarkers,
 })
 
 export const useStore = create<Store>()(
@@ -107,7 +125,8 @@ export const useStore = create<Store>()(
       reset: () => set({ ...initialSaved, ...initialSession }),
       focusPart: (id) =>
         set((s) => ({ selection: { type: 'part', id }, focus: { id, n: (s.focus?.n ?? 0) + 1 } })),
-      setTab: (tab) => set({ tab, hoverNet: null, checkSection: null }),
+      setTab: (tab) =>
+        set({ tab, hoverNet: null, checkSection: null, ...(tab === 'check' ? {} : noCheckMarkers) }),
       openCheck: (checkSection) => set({ tab: 'check', checkSection }),
       setHover: (hover) => set({ hover }),
       setHoverNet: (hoverNet) => set({ hoverNet }),
@@ -117,6 +136,15 @@ export const useStore = create<Store>()(
       toggleGhosts: () => set((s) => ({ showGhosts: !s.showGhosts })),
       toggleExplode: () => set((s) => ({ explode: s.stepIndex === lastStep && !s.explode })),
       toggleHave: (id) => set((s) => ({ have: { ...s.have, [id]: !s.have[id] } })),
+      // pressing the same result again clears it
+      setCheck: (id, result) =>
+        set((s) => ({
+          checks: { ...s.checks, [id]: s.checks[id] === result ? undefined : result },
+        })),
+      showProbe: (probe) => set({ probe, highlightPin: null, simActive: false }),
+      showPin: (highlightPin) => set({ highlightPin, probe: null }),
+      simulateWith: (inputs) => set({ ...inputs, simActive: true, probe: null }),
+      stopSimulation: () => set({ simActive: false }),
     }),
     {
       name: 'epd-guide-v1',

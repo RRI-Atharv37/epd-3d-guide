@@ -33,3 +33,11 @@ Choices made where SPEC.md was silent, ambiguous, or could not be followed liter
 - Net cards highlight on hover and keyboard focus; clicking the title keeps the highlight on (needed on touch screens).
 - The About tab's numbers table and prose are written from SPEC §1; everything about parts, pins and deviations is read from the data.
 - Tinkercad screenshots are bundled by Vite straight from `docs/tinkercad/` (no copies in the repo).
+
+## Milestone 5: Check tab
+
+- Added `troubleshooting[]` (8 rows) to `data/circuit.json`, and `simulate.ts` / `simulate.test.ts` per SPEC §9.4.
+- **Switch continuity tests.** SPEC §9.2 names hole h15, but h15 already holds wire W23, and every probe hole must be free. The tests probe a free hole in the same strip (g15).
+- "Skip tests that pass through P1" is done by ignoring the two supply leads when deciding which node pairs are connected.
+- The simulation starts when you press a toggle (or "Show it in 3D") and stops when you leave the Check tab. While it runs the model shows the finished build, and step markers are hidden.
+- The troubleshooting table appears at the top of the Check tab so it is not missed below ~30 tests; its step chips jump to the step.

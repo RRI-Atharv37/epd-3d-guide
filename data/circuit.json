@@ -354,5 +354,32 @@
       "expect": { "U1.1": "> 3.5 V", "U1.2": "about 0 V", "U2.2": "about 5 V", "U2.3": "about 4.5-5 V" } },
     { "id": "T4", "light": "dark", "switch": "A (toward column 14)", "led": "ON",
       "expect": { "U1.1": "< 1.5 V", "U1.2": "about 5 V", "U2.2": "about 5 V", "U2.3": "about 4.5-5 V" } }
+  ],
+
+  "troubleshooting": [
+    { "symptom": "LED never lights",
+      "likelyCauses": ["LED is in backwards (the LONG leg must be in f6)", "220 Ohm resistor or LED ground wire is one hole off", "A chip is not getting power, or the supply leads are not connected"],
+      "steps": ["S31", "S32", "S33", "S08", "S09", "S36"] },
+    { "symptom": "LED is always on",
+      "likelyCauses": ["Slide switch is toward column 14 (override ON): slide it toward column 16", "Switch wiring is wrong, so the OR gate input is stuck high or floating", "The light sensor is not connected, so the circuit always thinks it is dark"],
+      "steps": ["S26", "S27", "S28", "S29", "S30", "S21", "S22", "S23", "S24", "S25"] },
+    { "symptom": "A chip gets warm, or you smell something",
+      "likelyCauses": ["UNPLUG NOW", "A chip is in backwards (the notch must point left)", "A power and a ground wire are swapped"],
+      "steps": ["S04", "S05", "S06", "S07", "S08", "S09"] },
+    { "symptom": "LED ignores the light, but the switch works",
+      "likelyCauses": ["LDR or 10 kOhm resistor is in the wrong column", "The +5 V or ground wire of the sensor is missing", "The yellow wire between the two chips is one hole off"],
+      "steps": ["S21", "S22", "S23", "S24", "S25"] },
+    { "symptom": "The switch does nothing",
+      "likelyCauses": ["Switch pins are not in c14, c15 and c16", "One of the two purple wires is missing or one hole off", "Switch pin A or pin B has no wire to its rail"],
+      "steps": ["S26", "S27", "S28", "S29", "S30"] },
+    { "symptom": "LED flickers or glows dimly",
+      "likelyCauses": ["At dusk this is normal: the light level is between the clear ON and OFF zones", "In full light or full dark: a lead or wire is loose", "An unused chip input was left unconnected"],
+      "steps": ["S22", "S24", "S10", "S11", "S12", "S13", "S14", "S15", "S16", "S17", "S18", "S19", "S20"] },
+    { "symptom": "The short-circuit check beeps (+5 V to ground)",
+      "likelyCauses": ["Do NOT plug in the supply", "A wire joins a + rail to a minus rail or a ground strip", "A red wire is in a ground column, or a black wire in a power column"],
+      "steps": ["S03", "S06", "S08", "S23", "S27", "S07", "S09", "S28"] },
+    { "symptom": "A continuity test that should beep stays silent",
+      "likelyCauses": ["A wire or leg is not pushed fully in", "A wire is one hole off", "The rail is split in the middle on your board"],
+      "steps": ["S02", "S03", "S06", "S07", "S08", "S09"] }
   ]
 }

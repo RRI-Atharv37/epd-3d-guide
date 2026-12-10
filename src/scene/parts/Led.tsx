@@ -3,6 +3,7 @@ import { ExtrudeGeometry, Shape, Vector3 } from 'three'
 import { holePos, TOP_Y } from '../../circuit/geometry'
 import type { Part } from '../../data/schema'
 import { ItemOutline, useLook } from '../ItemVisual'
+import { getMaterial } from '../materials'
 import { leadsGeometry } from './leads'
 
 const FLANGE_RADIUS = 2.9
@@ -67,7 +68,11 @@ export function Led({ part }: { part: Part }) {
         <sphereGeometry args={[BODY_RADIUS, 32, 12, 0, Math.PI * 2, 0, Math.PI / 2]} />
         <ItemOutline />
       </mesh>
-      <mesh {...mesh('metal')} geometry={leads} />
+      {/* the legs never glow */}
+      <mesh
+        {...(look === 'lit' ? { material: getMaterial('metal'), castShadow: true } : mesh('metal'))}
+        geometry={leads}
+      />
       {look === 'lit' && (
         <pointLight color="#FF3322" intensity={120} distance={40} position={[0, 12, 0]} />
       )}
