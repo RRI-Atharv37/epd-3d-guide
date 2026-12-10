@@ -1,3 +1,4 @@
+import { circuit } from '../data/circuit'
 import { useStore, type CameraPreset } from '../state/store'
 
 const PRESETS: { view: CameraPreset; label: string; key: string }[] = [
@@ -13,7 +14,9 @@ const pressed = 'border-emerald-700 bg-emerald-700 text-white'
 export function CameraButtons() {
   const mode = useStore((s) => s.cameraMode)
   const ghosts = useStore((s) => s.showGhosts)
-  const { setCameraMode, applyPreset, toggleGhosts } = useStore.getState()
+  const lastStep = useStore((s) => s.stepIndex === circuit.steps.length - 1)
+  const exploded = useStore((s) => s.explode)
+  const { setCameraMode, applyPreset, toggleGhosts, toggleExplode } = useStore.getState()
 
   return (
     <div className="absolute left-2 top-2 z-30 flex flex-wrap items-center gap-1.5">
@@ -47,6 +50,18 @@ export function CameraButtons() {
         />
         Ghosts
       </label>
+      {lastStep && (
+        <label className={`${button} ${idle} flex cursor-pointer items-center gap-1`}>
+          <input
+            type="checkbox"
+            checked={exploded}
+            onChange={toggleExplode}
+            aria-label="Exploded view"
+            className="accent-emerald-600"
+          />
+          Exploded
+        </label>
+      )}
     </div>
   )
 }

@@ -219,11 +219,21 @@ function Simulation() {
         {led}: {result.led ? 'ON' : 'OFF'}
       </p>
       {active ? (
-        <button type="button" onClick={stopSimulation} className="mt-1 text-sm font-semibold text-blue-700 underline">
+        <button
+          type="button"
+          onClick={stopSimulation}
+          aria-label="Stop showing the simulation in 3D"
+          className="mt-1 text-sm font-semibold text-blue-700 underline"
+        >
           Stop showing it in 3D
         </button>
       ) : (
-        <button type="button" onClick={() => simulateWith({})} className="mt-1 text-sm font-semibold text-blue-700 underline">
+        <button
+          type="button"
+          onClick={() => simulateWith({})}
+          aria-label="Show the simulation in 3D"
+          className="mt-1 text-sm font-semibold text-blue-700 underline"
+        >
           Show it in 3D
         </button>
       )}

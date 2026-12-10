@@ -18,13 +18,17 @@ const MIN_DISTANCE = 62
 const MAX_DISTANCE = 300
 /** The board is flat, so a bounding-sphere fit needs less than 1x to fill the view. */
 const BOARD_PADDING = 0.85
+/** Extra headroom to fit the lifted wires in the exploded view. */
+const EXPLODED_HEIGHT = 45
 
 interface Angles {
   azimuth: number
   elevation: number
 }
 
-const VIEWS: Record<Exclude<CameraView, 'auto'>, Angles> = {
+const VIEWS: Record<Exclude<CameraView, 'auto'> | 'exploded', Angles> = {
+  // low enough to see the gaps between the layers
+  exploded: { azimuth: -25, elevation: 24 },
   top: { azimuth: 0, elevation: 89.5 },
   iso: { azimuth: -25, elevation: 50 },
   front: { azimuth: 0, elevation: 22 },
@@ -87,6 +91,7 @@ export function CameraRig() {
   const mode = useStore((s) => s.cameraMode)
   const preset = useStore((s) => s.preset)
   const focus = useStore((s) => s.focus)
+  const exploded = useStore((s) => s.explode)
   const setMode = useStore((s) => s.setCameraMode)
   const move = useRef<{ position: Vector3; target: Vector3; elapsed: number } | null>(null)
   const placed = useRef(false)
@@ -118,9 +123,11 @@ export function CameraRig() {
       box.min.y = Math.min(box.min.y, TOP_Y)
       go(framing(box, anglesFor(step), 1.6, camera))
     } else {
-      go(framing(wholeBoard(stepIndex), anglesFor(step), BOARD_PADDING, camera))
+      const box = wholeBoard(stepIndex)
+      if (exploded) box.max.y += EXPLODED_HEIGHT
+      go(framing(box, exploded ? VIEWS.exploded : anglesFor(step), BOARD_PADDING, camera))
     }
-  }, [controls, mode, stepIndex, focus, aspect])
+  }, [controls, mode, stepIndex, focus, aspect, exploded])
 
   useEffect(() => {
     if (!preset || preset.n === lastPreset.current) return

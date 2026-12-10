@@ -41,3 +41,11 @@ Choices made where SPEC.md was silent, ambiguous, or could not be followed liter
 - "Skip tests that pass through P1" is done by ignoring the two supply leads when deciding which node pairs are connected.
 - The simulation starts when you press a toggle (or "Show it in 3D") and stops when you leave the Check tab. While it runs the model shows the finished build, and step markers are hidden.
 - The troubleshooting table appears at the top of the Check tab so it is not missed below ~30 tests; its step chips jump to the step.
+
+## Milestone 6: animations, exploded view, mobile, keyboard, deep links
+
+- "Skippable by pressing Next again": Next moves on immediately and the item that was animating jumps to its final position.
+- A new wire draws from its `from` hole to its `to` hole; its far end pin appears when it arrives.
+- The hash is updated with `replaceState`, so stepping through 40 steps does not fill the browser history. A deep link overrides the saved step.
+- The exploded view uses a lower camera angle so the layers are visibly separated. The supply board stays put.
+- Measured on the dev machine (Intel UHD, 1440×900, headless Chromium with GPU): 60 fps; 143 draw calls per frame at most, shadow pass included.

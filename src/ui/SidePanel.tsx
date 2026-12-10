@@ -29,6 +29,7 @@ export function SidePanel() {
             role="tab"
             id={`tab-${t.id}`}
             aria-selected={active.id === t.id}
+            aria-label={`${t.label} tab`}
             aria-controls="tab-panel"
             onClick={() => setTab(t.id)}
             className={`flex-1 whitespace-nowrap border-b-2 px-3 py-2 text-sm font-semibold ${

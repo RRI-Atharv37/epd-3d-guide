@@ -1,10 +1,21 @@
 /**
  * Wraps a part or wire and draws it according to its state:
- * done (normal), current (emerald outline + pulse), pending (hidden or ghost).
+ * done (normal), current (emerald outline + pulse + insert animation),
+ * pending (hidden or ghost). Also lifts it in the exploded view.
  */
 import { Outlines } from '@react-three/drei'
 import { useFrame, type ThreeEvent } from '@react-three/fiber'
-import { createContext, Suspense, useContext, useMemo, type ReactNode } from 'react'
+import { damp } from 'maath/easing'
+import {
+  createContext,
+  Suspense,
+  useContext,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  type ReactNode,
+} from 'react'
+import type { Group } from 'three'
 import { findPart, findWire, netIdOfEndpoint } from '../circuit/describe'
 import { simulate } from '../circuit/simulate'
 import { itemStates } from '../circuit/stepState'
@@ -16,17 +27,20 @@ import { ACCENT, getMaterial, netColor, pulseCurrent, SELECT, type Look, type Ma
 interface ItemStyle {
   look: Look
   outline: string | null
+  /** True while this is the item the current step installs. */
+  inserting: boolean
 }
 
-const ItemContext = createContext<ItemStyle>({ look: 'normal', outline: null })
+const ItemContext = createContext<ItemStyle>({ look: 'normal', outline: null, inserting: false })
 
 export function useLook() {
-  const { look, outline } = useContext(ItemContext)
+  const { look, outline, inserting } = useContext(ItemContext)
   const ghost = look === 'ghost'
   return {
     look,
     outline,
     ghost,
+    inserting,
     /** Spread onto a mesh: shared material, plus shadow unless the item is a ghost. */
     mesh: (name: MaterialName) => ({ material: getMaterial(name, look), castShadow: !ghost }),
   }
@@ -43,6 +57,44 @@ export function ItemOutline({ angle }: { angle?: number }) {
 export function Pulse() {
   useFrame(({ clock }) => pulseCurrent(clock.elapsedTime, prefersReducedMotion()))
   return null
+}
+
+/** Exploded view: how high each kind of item floats. */
+function explodeLayer(id: string, type: 'part' | 'wire'): number {
+  if (type === 'wire') return 3
+  const kind = findPart(id)!.kind
+  return kind === 'power-5v' ? 0 : kind === 'dip14' ? 1 : 2
+}
+const LAYER_HEIGHT = 15
+/** A part being installed starts this high and takes this long to drop in. */
+const DROP_HEIGHT = 12
+const DROP_TIME = 0.6
+
+function Motion({ drop, lift, children }: { drop: boolean; lift: number; children: ReactNode }) {
+  const group = useRef<Group>(null)
+  const elapsed = useRef(DROP_TIME)
+  const raised = useRef({ y: 0 })
+
+  const place = () => {
+    const left = 1 - elapsed.current / DROP_TIME
+    group.current!.position.y = raised.current.y + DROP_HEIGHT * left ** 3
+  }
+
+  // replays every time the step is entered; leaving it jumps to the final position
+  useLayoutEffect(() => {
+    elapsed.current = drop && !prefersReducedMotion() ? 0 : DROP_TIME
+    place()
+  }, [drop])
+
+  useFrame((_, delta) => {
+    const dt = Math.min(delta, 1 / 30)
+    elapsed.current = Math.min(DROP_TIME, elapsed.current + dt)
+    if (prefersReducedMotion()) raised.current.y = lift
+    else damp(raised.current, 'y', lift, 0.2, dt)
+    place()
+  })
+
+  return <group ref={group}>{children}</group>
 }
 
 export function ItemVisual({
@@ -72,6 +124,7 @@ export function ItemVisual({
   const highlightedNet = useStore(
     (s) => s.hoverNet ?? (s.selection?.type === 'net' ? s.selection.id : null),
   )
+  const exploded = useStore((s) => s.explode)
   const select = useStore((s) => s.select)
   const setHover = useStore((s) => s.setHover)
 
@@ -103,9 +156,14 @@ export function ItemVisual({
         if (e.delta < 5) select({ type, id })
       }}
     >
-      <ItemContext value={{ look, outline }}>
-        {/* its own boundary: loading a label must not blank the rest of the scene */}
-        <Suspense fallback={null}>{children}</Suspense>
+      <ItemContext value={{ look, outline, inserting: state === 'current' }}>
+        <Motion
+          drop={type === 'part' && state === 'current'}
+          lift={exploded ? explodeLayer(id, type) * LAYER_HEIGHT : 0}
+        >
+          {/* its own boundary: loading a label must not blank the rest of the scene */}
+          <Suspense fallback={null}>{children}</Suspense>
+        </Motion>
       </ItemContext>
     </group>
   )

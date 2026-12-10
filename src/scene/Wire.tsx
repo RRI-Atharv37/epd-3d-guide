@@ -1,13 +1,17 @@
-import { useMemo, type Ref } from 'react'
+import { useFrame } from '@react-three/fiber'
+import { useLayoutEffect, useMemo, useRef } from 'react'
 import { CatmullRomCurve3, CylinderGeometry, TubeGeometry } from 'three'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import { holePos, wireCurve } from '../circuit/geometry'
 import type { Wire as WireData } from '../data/schema'
 import { ItemOutline, useLook } from './ItemVisual'
+import { prefersReducedMotion } from './motion'
 
 const RADIUS = 0.35
-export const TUBE_SEGMENTS = 80
-export const TUBE_SIDES = 8
+const TUBE_SEGMENTS = 80
+const TUBE_SIDES = 8
+/** A new wire draws itself from its first hole to its second in this time. */
+const DRAW_TIME = 0.7
 /** The insulation stops this far above each end, so the bare metal pin shows. */
 const BARE = 1.1
 
@@ -30,14 +34,35 @@ function build(wire: WireData) {
   return { tube, pins }
 }
 
-export function Wire({ wire, tubeRef }: { wire: WireData; tubeRef?: Ref<TubeGeometry> }) {
-  const { mesh } = useLook()
+export function Wire({ wire }: { wire: WireData }) {
+  const { mesh, inserting } = useLook()
   const { tube, pins } = useMemo(() => build(wire), [wire])
+  const elapsed = useRef(DRAW_TIME)
+
+  const draw = () => {
+    const t = elapsed.current / DRAW_TIME
+    const done = t >= 1
+    const eased = t * t * (3 - 2 * t)
+    const segments = Math.floor(eased * TUBE_SEGMENTS)
+    tube.setDrawRange(0, done ? Infinity : segments * TUBE_SIDES * 6)
+    // the far end pin appears when the wire arrives
+    pins.setDrawRange(0, done ? Infinity : pins.index!.count / 2)
+  }
+
+  useLayoutEffect(() => {
+    elapsed.current = inserting && !prefersReducedMotion() ? 0 : DRAW_TIME
+    draw()
+  }, [inserting, tube])
+
+  useFrame((_, delta) => {
+    if (elapsed.current >= DRAW_TIME) return
+    elapsed.current = Math.min(DRAW_TIME, elapsed.current + Math.min(delta, 1 / 30))
+    draw()
+  })
 
   return (
     <group>
-      <mesh {...mesh(`wire-${wire.color}`)}>
-        <primitive object={tube} attach="geometry" ref={tubeRef} />
+      <mesh {...mesh(`wire-${wire.color}`)} geometry={tube}>
         {/* angle 0 keeps the outline on the same geometry, so it grows with the wire */}
         <ItemOutline angle={0} />
       </mesh>

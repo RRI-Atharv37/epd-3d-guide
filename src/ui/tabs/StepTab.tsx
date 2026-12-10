@@ -173,6 +173,7 @@ export function StepTab() {
         <button
           type="button"
           onClick={() => openCheck(checkSection(circuit, step))}
+          aria-label={`Open the ${checkSection(circuit, step) === 'function' ? 'function tests' : 'continuity tests'} in the Check tab`}
           className="mt-3 text-sm font-semibold text-blue-700 underline"
         >
           Open the {checkSection(circuit, step) === 'function' ? 'function tests' : 'continuity tests'}{' '}
@@ -184,6 +185,7 @@ export function StepTab() {
         type="button"
         onClick={next}
         disabled={last && done}
+        aria-label={last ? 'Mark this step done' : 'Mark this step done and go to the next'}
         className="mt-5 w-full rounded-lg bg-emerald-700 px-4 py-3 font-bold text-white hover:bg-emerald-800 disabled:opacity-50"
       >
         {last ? '✓ Mark done' : '✓ Mark done & next'}

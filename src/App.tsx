@@ -1,9 +1,15 @@
 import { Viewport } from './scene/Viewport'
+import { startHashSync } from './state/hash'
+import { useKeyboard } from './ui/useKeyboard'
 import { Header } from './ui/Header'
 import { SidePanel } from './ui/SidePanel'
 import { StepBar } from './ui/StepBar'
 
+// before the first render, so a deep link opens straight on its step
+startHashSync()
+
 export function App() {
+  useKeyboard()
   return (
     <div className="flex h-dvh flex-col">
       <Header />
