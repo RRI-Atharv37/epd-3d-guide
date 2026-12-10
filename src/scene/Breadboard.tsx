@@ -1,8 +1,20 @@
 import { RoundedBox } from '@react-three/drei'
+import type { ThreeEvent } from '@react-three/fiber'
 import { useLayoutEffect, useMemo, useRef } from 'react'
-import { CanvasTexture, InstancedMesh, Object3D, SRGBColorSpace } from 'three'
-import { allHoles, BOARD, colX, columns, holePos, RAIL_Z, rowZ, TOP_Y } from '../circuit/geometry'
+import { CanvasTexture, InstancedMesh, Object3D, SRGBColorSpace, Vector3 } from 'three'
+import {
+  allHoles,
+  BOARD,
+  colX,
+  columns,
+  holePos,
+  PITCH,
+  RAIL_Z,
+  rowZ,
+  TOP_Y,
+} from '../circuit/geometry'
 import { circuit } from '../data/circuit'
+import { useStore } from '../state/store'
 import { getMaterial } from './materials'
 
 const CHANNEL_WIDTH = 2.5
@@ -59,11 +71,22 @@ function printedTexture(): CanvasTexture {
   return texture
 }
 
+/** The hole under a point on the board surface, if any. */
+function holeAt(holes: string[], point: Vector3): string | undefined {
+  if (Math.abs(point.y - TOP_Y) > 0.6) return undefined
+  return holes.find((hole) => {
+    const p = holePos(hole)
+    return Math.abs(p.x - point.x) <= PITCH / 2 && Math.abs(p.z - point.z) <= PITCH / 2
+  })
+}
+
 export function Breadboard() {
   const holes = useMemo(allHoles, [])
   const holeMesh = useRef<InstancedMesh>(null)
   const print = useMemo(printedTexture, [])
   const board = getMaterial('board')
+  const setHover = useStore((s) => s.setHover)
+  const select = useStore((s) => s.select)
 
   useLayoutEffect(() => {
     const dummy = new Object3D()
@@ -77,8 +100,25 @@ export function Breadboard() {
     holeMesh.current!.computeBoundingSphere()
   }, [holes])
 
+  const hover = (e: ThreeEvent<PointerEvent>) => {
+    e.stopPropagation()
+    const hole = holeAt(holes, e.point)
+    setHover(
+      hole ? { type: 'hole', id: hole, x: e.nativeEvent.offsetX, y: e.nativeEvent.offsetY } : null,
+    )
+  }
+
   return (
-    <group>
+    <group
+      onPointerMove={hover}
+      onPointerOut={() => setHover(null)}
+      onClick={(e) => {
+        e.stopPropagation()
+        if (e.delta >= 5) return
+        const hole = holeAt(holes, e.point)
+        select(hole ? { type: 'hole', id: hole } : null)
+      }}
+    >
       <RoundedBox
         args={[BOARD.width, BASE_HEIGHT, BOARD.depth]}
         radius={1}

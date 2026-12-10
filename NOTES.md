@@ -17,3 +17,12 @@ Choices made where SPEC.md was silent, ambiguous, or could not be followed liter
 - Wire insulation stops about 1 mm above each hole so the 4 mm metal end pin (Ø 0.6, thinner than the Ø 0.7 tube) is actually visible. The underlying curve is exactly as specified.
 - Holes are drawn as dark insets on the surface (the board mesh is not cut). Column numbers, row letters, rail stripes and +/- signs are one canvas texture (one draw call, system font).
 - With the specified sizes the LED rim (in f6/f5) overlaps the end of the 74HC32 body by under 1 mm. A real build needs the LED nudged slightly to the right; the holes are as in the data.
+
+## Milestone 3: step engine
+
+- No `<StrictMode>`: its double-run effects destroy the DOM roots drei `<Html>` creates, so labels vanish. Labels also wait until the canvas has connected its events, for the same reason.
+- The off-board supply P1 has no install step, so it appears (as "done") from the first step that adds one of its leads (S35).
+- Dots in the step bar are filled when the step is ticked done; the 3D state follows the current step number only.
+- A preset button (Top / Iso / Front) switches the camera to free mode, so the next step does not immediately override the chosen view. "Auto" returns to following.
+- Camera moves use `damp3` (smoothTime 0.35) as specified, blended into the target over the last 300 ms so they finish within 600 ms.
+- Extra UI files beyond SPEC §3: `badges.tsx`, `phases.ts`, `CameraButtons.tsx`, `Tooltip.tsx`, `SelectionCard.tsx`, `circuit/stepState.ts`, `circuit/describe.ts`.
